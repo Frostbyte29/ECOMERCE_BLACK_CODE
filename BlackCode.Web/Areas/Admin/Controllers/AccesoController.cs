@@ -41,5 +41,5 @@ public class AccesoController(IAutenticacionService autenticacion, TimeProvider 
     private IActionResult RedirigirLocal(string? returnUrl)
         => Url.IsLocalUrl(returnUrl)
             ? LocalRedirect(returnUrl!)
-            : RedirectToAction("Index", "Clientes", new { area = "Admin" });
+            : RedirectToAction("Index", "Admin", new { area = "" });
 }

@@ -39,7 +39,7 @@
             }
             @if (esAdmin)
             {
-                <a class="menu-cuenta__item" asp-area="Admin" asp-controller="Clientes" asp-action="Index" role="menuitem">Panel</a>
+                <a class="menu-cuenta__item" asp-area="" asp-controller="Admin" asp-action="Index" role="menuitem">Panel</a>
             }
             <form class="menu-cuenta__form" asp-controller="Cuenta" asp-action="Logout" method="post">
                 <button type="submit" role="menuitem">Cerrar sesión</button>

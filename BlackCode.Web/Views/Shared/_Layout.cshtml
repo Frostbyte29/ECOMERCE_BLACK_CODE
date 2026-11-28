@@ -20,8 +20,9 @@
     <link rel="stylesheet" href="~/css/blackcode.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/header.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/tienda-v3.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(_enInicio ? "store-v3 home-v3" : "store-v3")">
 
 @if (_politica.MensajesBarra.Count > 0)
 {
@@ -35,7 +36,7 @@
 }
 
 <header class="site-header">
-    <a class="brand" asp-controller="Home" asp-action="Index"><img src="~/img/marca/logo-negro.png" class="brand__logo" alt="" />BLACK <span>CODE</span></a>
+    <a class="brand" asp-controller="Home" asp-action="Index"><img src="~/img/marca/logo-blanco.png" class="brand__logo" alt="" />BLACK <span>CODE</span></a>
 
     <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
         <a asp-controller="Home" asp-action="Index" class="@(_enInicio?"active":null)" aria-current="@(_enInicio?"page":null)">Inicio</a>
@@ -43,6 +44,7 @@
         <a href="/Catalogo?Categoria=1" class="@(_enCatalogo&&_catId=="1"?"active":null)" aria-current="@(_enCatalogo&&_catId=="1"?"page":null)">Anillos</a>
         <a href="/Catalogo?Categoria=2" class="@(_enCatalogo&&_catId=="2"?"active":null)" aria-current="@(_enCatalogo&&_catId=="2"?"page":null)">Cadenas</a>
         <a href="/Catalogo?Categoria=3" class="@(_enCatalogo&&_catId=="3"?"active":null)" aria-current="@(_enCatalogo&&_catId=="3"?"page":null)">Pulseras</a>
+        <a href="/nosotros">Nosotros</a>
     </nav>
 
     <div class="header-actions">

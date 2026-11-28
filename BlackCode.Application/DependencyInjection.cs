@@ -23,6 +23,13 @@ public static class DependencyInjection
     /// </summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddScoped<IResumenAdminService, ResumenAdminService>();
+        services.AddScoped<IReporteVentasService, ReporteVentasService>();
+        services.AddScoped<ICatalogosAdminService, CatalogosAdminService>();
+        services.AddScoped<IEditorCatalogo, EditorCategorias>();
+        services.AddScoped<IEditorCatalogo, EditorMateriales>();
+        services.AddScoped<IEditorCatalogo, EditorColores>();
+        services.AddScoped<IConfiguracionAdminService, ConfiguracionAdminService>();
         // Features/Configuracion
         services.AddScoped<IPoliticaComercialService, PoliticaComercialService>();
 
