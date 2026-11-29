@@ -10,9 +10,13 @@ public sealed class MenuPanelViewComponent : ViewComponent
 {
     private static readonly IReadOnlyList<ModuloPanel> Modulos =
     [
-        new("Clientes",  "Clientes", "Admin", "Index"),
-        new("Productos", "Admin",    "",      "Index"),
-        new("Pedidos",   "Admin",    "",      "Pedidos"),
+        new("Resumen", "Admin", "", "Index"),
+        new("Productos", "Admin", "", "Productos"),
+        new("Categorías", "CatalogosAdmin", "", "Index"),
+        new("Pedidos", "Admin", "", "Pedidos"),
+        new("Clientes", "Clientes", "Admin", "Index"),
+        new("Reportes", "Admin", "", "Reportes"),
+        new("Configuración", "ConfiguracionAdmin", "", "Index"),
     ];
 
     public IViewComponentResult Invoke() => View(Modulos);

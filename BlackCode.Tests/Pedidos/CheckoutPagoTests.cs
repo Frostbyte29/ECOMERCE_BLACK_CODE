@@ -137,11 +137,53 @@ public sealed class CheckoutPagoTests
         await using var db = await PrepararAsync(conexion);
         var id = await Servicio(db).ConfirmarAsync(Envio, false, "yape");
         db.ChangeTracker.Clear();
-        await ServicioAdmin(db).CambiarEstadoAsync(id, EstadoPedido.Cancelado);
+        await ServicioAdmin(db).CambiarEstadoAsync(id, EstadoPedido.Cancelado, "Abono no recibido", EstadoPedido.PendientePago);
         db.ChangeTracker.Clear();
         var pago = await db.Pagos.SingleAsync(p => p.PedidoId == id);
         Assert.Equal(EstadoPago.Rechazado, pago.Estado);
         Assert.Equal(3, await db.VariantesProducto.Select(v => v.Stock).SingleAsync());
+    }
+
+    [Fact]
+    public async Task Cancelacion_exige_motivo_y_una_segunda_pestana_no_restituye_dos_veces()
+    {
+        await using var conexion = new SqliteConnection("Data Source=:memory:");
+        await conexion.OpenAsync();
+        await using var db = await PrepararAsync(conexion);
+        var id = await Servicio(db).ConfirmarAsync(Envio, false, "yape");
+        db.ChangeTracker.Clear();
+        await Assert.ThrowsAsync<DomainException>(() => ServicioAdmin(db).CambiarEstadoAsync(id, EstadoPedido.Cancelado));
+        db.ChangeTracker.Clear();
+        Assert.Equal(2, await db.VariantesProducto.Select(v => v.Stock).SingleAsync());
+        await ServicioAdmin(db).CambiarEstadoAsync(id, EstadoPedido.Cancelado, "Operación no recibida", EstadoPedido.PendientePago);
+        db.ChangeTracker.Clear();
+        var aviso = await Assert.ThrowsAsync<DomainException>(() => ServicioAdmin(db).CambiarEstadoAsync(id, EstadoPedido.Cancelado, "Otra pestaña", EstadoPedido.PendientePago));
+        Assert.Contains("otra ventana", aviso.Message);
+        db.ChangeTracker.Clear();
+        Assert.Equal(3, await db.VariantesProducto.Select(v => v.Stock).SingleAsync());
+        Assert.Single(await db.HistorialPedidos.Where(h => h.EstadoNuevo == EstadoPedido.Cancelado).ToListAsync());
+        Assert.Equal("Operación no recibida", (await db.HistorialPedidos.SingleAsync(h => h.EstadoNuevo == EstadoPedido.Cancelado)).Nota);
+    }
+
+    [Fact]
+    public async Task Pago_duplicado_y_transicion_desde_pestana_antigua_dejan_aviso_sin_saltar_estados()
+    {
+        await using var conexion = new SqliteConnection("Data Source=:memory:");
+        await conexion.OpenAsync();
+        await using var db = await PrepararAsync(conexion);
+        var id = await Servicio(db).ConfirmarAsync(Envio, false, "plin");
+        db.ChangeTracker.Clear();
+        await ServicioAdmin(db).CambiarEstadoAsync(id, EstadoPedido.Pagado, esperado: EstadoPedido.PendientePago);
+        db.ChangeTracker.Clear();
+        await Assert.ThrowsAsync<DomainException>(() => ServicioAdmin(db).CambiarEstadoAsync(id, EstadoPedido.Pagado, esperado: EstadoPedido.PendientePago));
+        db.ChangeTracker.Clear();
+        await Assert.ThrowsAsync<DomainException>(() => ServicioAdmin(db).CambiarEstadoAsync(id, EstadoPedido.EnPreparacion, esperado: EstadoPedido.PendientePago));
+        db.ChangeTracker.Clear();
+        Assert.Equal(EstadoPedido.Pagado, (await db.Pedidos.SingleAsync()).Estado);
+        foreach (var (origen, destino) in new[] { (EstadoPedido.Pagado,EstadoPedido.EnPreparacion), (EstadoPedido.EnPreparacion,EstadoPedido.Enviado), (EstadoPedido.Enviado,EstadoPedido.Entregado) }) {
+            await ServicioAdmin(db).CambiarEstadoAsync(id,destino,esperado:origen); db.ChangeTracker.Clear();
+        }
+        Assert.Equal(EstadoPedido.Entregado, (await db.Pedidos.SingleAsync()).Estado);
     }
 
     private static PedidoService Servicio(AppDbContext db) => new(db, new UsuarioPrueba(),

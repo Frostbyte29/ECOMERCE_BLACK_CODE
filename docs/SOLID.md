@@ -1,5 +1,33 @@
 # SOLID en Black Code — dónde está cada principio
 
+## Cuenta del cliente
+
+| Principio | Archivo | Qué demuestra | Autor |
+|---|---|---|---|
+| SRP | `BlackCode.Application/Features/Cuenta/ResumenCuentaService.cs` | Consulta solo el resumen del cliente autenticado; no modifica pedidos ni datos personales. | Angelo |
+| DIP | `CuentaController`, `IResumenCuentaService`, `ICuentaService` | El controlador delega en contratos y entrega ViewModels; no consulta Infrastructure ni entidades desde Razor. | Angelo |
+| SRP / DIP | `FotoPerfilService`, `IAlmacenFotosPerfil`, `AlmacenFotosPerfil` | Application valida identidad y archivo; Infrastructure se ocupa de la persistencia privada y el reemplazo atómico. | Angelo |
+| OCP | `FotoPerfilService` e `IFormatoImagenProducto` | Reutiliza los validadores de imágenes registrados por DI sin modificar las clases que ya atienden las fotos de productos. | Angelo |
+| SRP | `_CuentaLayout`, `_NavegacionCuenta` | Centralizan la presentación y navegación del área personal mientras los controladores mantienen sus casos de uso. | Angelo |
+
+## Panel administrativo
+
+| Principio | Archivo | Qué demuestra | Autor |
+|---|---|---|---|
+| SRP | `Application/Features/Administracion/ResumenAdminService.cs` | Consulta indicadores y ventas. La vista dibuja el gráfico a partir de ViewModels. | Angelo |
+| SRP | `Application/Features/Administracion/ReporteVentasService.cs` | Genera el archivo de ventas reutilizando la consulta del reporte. | Angelo |
+| SRP | `Application/Features/Configuracion/ConfiguracionAdminService.cs` | Valida y persiste solo la configuración comercial editable. | Angelo |
+| OCP | `Application/Features/Administracion/CatalogosAdminService.cs` | Resuelve `IEditorCatalogo` registrados; cada editor implementa sus reglas sin añadir casos al coordinador. | Angelo |
+| DIP | `CatalogosAdminController`, `ConfiguracionAdminController` y `AdminController` | Reciben interfaces de Application; no acceden a `AppDbContext`. Las vistas reciben ViewModels. | Angelo |
+| SRP / DIP | `EdicionProductoService` | Coordina la galería y compensa cargas fallidas mediante `IImagenProductoService`; el almacenamiento permanece en Infrastructure. | Angelo |
+| SRP | `PedidoService` y `TransicionesPedido` | El servicio coordina la transacción, el estado esperado y el historial; Domain conserva las transiciones permitidas. | Angelo |
+
+No se modifican las dependencias entre capas ni el esquema de la base.
+Los motivos usan `HistorialEstadoPedido.Nota`, las fotos `ImagenProducto`
+y los ajustes comerciales `ConfiguracionTienda`, todos existentes.
+
+## Módulos existentes
+
 > Cada dueño de módulo agrega las filas de su módulo en su PR. Esta tabla es lo que se muestra en la sustentación.
 
 | Principio | Archivo | Qué demuestra | Autor |

@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<IStockGateway, MySqlStockGateway>();
         services.AddSingleton<IContrasenaService, AspNetContrasenaService>();
         services.AddScoped<IAlmacenImagenesProducto, Storage.AlmacenImagenesProducto>();
+        services.AddScoped<IAlmacenFotosPerfil, Storage.AlmacenFotosPerfil>();
 
         return services;
     }

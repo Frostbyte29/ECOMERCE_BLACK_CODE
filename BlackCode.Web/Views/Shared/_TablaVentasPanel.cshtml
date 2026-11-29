@@ -1,0 +1,5 @@
+@model IReadOnlyList<VentaPanelViewModel>
+<div class="table-responsive"><table class="table admin-table"><thead><tr><th>Pedido</th><th>Fecha · Lima</th><th>Cliente</th><th class="text-end">Total</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+@foreach(var p in Model){<tr><td>@p.Codigo</td><td>@Fecha(p.Fecha)</td><td>@p.Cliente</td><td class="text-end money">@Dinero(p.Total)</td><td><span class="status-pill state-@p.Estado">@Estado(p.Estado)</span></td><td><a href="/Admin/Pedido/@p.Id">Ver →</a></td></tr>}
+@if(Model.Count==0){<tr><td colspan="6" class="admin-empty">No hay pedidos para mostrar.</td></tr>}
+</tbody></table></div>

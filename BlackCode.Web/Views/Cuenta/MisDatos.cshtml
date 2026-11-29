@@ -1,7 +1,8 @@
+@{ Layout = "_CuentaLayout"; }
 @model MisDatosViewModel
 @{ViewData["Title"] = "Mis datos";}
 <link rel="stylesheet" href="~/css/cuenta.css" asp-append-version="true" />
-<section class="cuenta">
+<section class="account-form cuenta">
     <div class="cuenta__panel">
         <div class="cuenta__contenido">
             <nav class="cuenta__migas" aria-label="Ruta">
@@ -9,17 +10,35 @@
             </nav>
             <h1 class="cuenta__titulo">Mis datos</h1>
             <p class="cuenta__subtitulo">Actualiza tu nombre y teléfono de contacto.</p>
+            <div class="profile-photo">
+                <div class="profile-photo__preview">
+                    <img id="foto-preview" src="@(Model.TieneFoto ? Url.Action("FotoPerfil", "Cuenta") : null)" hidden="@(!Model.TieneFoto)" alt="Vista previa de tu foto de perfil" width="88" height="88" />
+                    <span id="foto-placeholder" hidden="@Model.TieneFoto"><partial name="_IconoCuenta" model='@("user")' /></span>
+                </div>
+                <div>
+                    <form asp-controller="Cuenta" asp-action="SubirFoto" method="post" enctype="multipart/form-data" id="foto-form">
+                        <label for="foto-perfil" class="cuenta__label">Foto de perfil</label>
+                        <input type="file" id="foto-perfil" name="foto" accept="image/jpeg,image/png,image/webp" aria-describedby="foto-ayuda foto-error" required />
+                        <p id="foto-ayuda">JPG, PNG o WebP. Máximo 5 MB.</p>
+                        <p id="foto-error" role="alert" class="cuenta__campo-error"></p>
+                        <button type="submit" class="button" id="foto-guardar">Guardar foto</button>
+                    </form>
+                    @if (Model.TieneFoto)
+                    { <form asp-controller="Cuenta" asp-action="EliminarFoto" method="post"><button class="profile-photo__remove" type="submit">Quitar foto</button></form> }
+                </div>
+            </div>
+            <div class="account-email"><span>Correo electrónico</span><strong>@Model.Correo</strong><small>Correo de acceso a tu cuenta.</small></div>
             <form asp-controller="Cuenta" asp-action="MisDatos" method="post" class="cuenta__form" novalidate>
                 <div asp-validation-summary="ModelOnly" class="cuenta__error" role="alert"></div>
                 <div>
-                    <label asp-for="NombreCompleto" class="cuenta__label"></label>
+                    <label asp-for="NombreCompleto" class="cuenta__label">Nombre completo</label>
                     <div class="cuenta__campo">
                         <input asp-for="NombreCompleto" autocomplete="name" placeholder="Tu nombre completo" />
                     </div>
                     <span asp-validation-for="NombreCompleto" class="cuenta__campo-error"></span>
                 </div>
                 <div>
-                    <label asp-for="Telefono" class="cuenta__label"></label>
+                    <label asp-for="Telefono" class="cuenta__label">Teléfono</label>
                     <div class="cuenta__campo">
                         <input asp-for="Telefono" inputmode="numeric" maxlength="9" placeholder="9 dígitos" />
                     </div>
@@ -32,9 +51,9 @@
             </form>
         </div>
     </div>
-    <div class="cuenta__foto cuenta__foto--login" role="img" aria-label="Joyería masculina Black Code"></div>
 </section>
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/cuenta.js" asp-append-version="true"></script>
+    <script src="~/js/foto-perfil.js" asp-append-version="true"></script>
 }
