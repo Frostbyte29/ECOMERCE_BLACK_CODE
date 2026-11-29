@@ -4,6 +4,19 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+### Cuenta de cliente
+
+- Área personal basada en Usuario registrado V2: resumen, pedidos, favoritos,
+  direcciones, datos, cambio de contraseña y cierre de sesión con menú compartido.
+- Resumen con nombre, correo, contadores propios y los tres pedidos más recientes.
+- Foto de perfil con selección local, vista previa, reemplazo y eliminación.
+  JPG, PNG y WebP de hasta 5 MB, validación del contenido en servidor y acceso
+  exclusivo a la foto del cliente autenticado.
+- Fotos en `App_Data/perfiles`, fuera de la carpeta pública y de Git; no requieren
+  migraciones. El respaldo debe conservar esta carpeta junto con la base de datos.
+- Actualizar el nombre renueva el saludo de la sesión. Formularios y navegación
+  adaptados a escritorio y móvil. Guía: `docs/CUENTA_CLIENTE.md`.
+
 ### Panel administrativo y portada
 
 - Acceso por `/Admin/Login` con destino al resumen y navegación única:

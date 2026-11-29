@@ -15,6 +15,10 @@ public record FavoritoViewModel(int ProductoId, string Nombre, string Slug, stri
 // Mi cuenta — Mis datos
 public class MisDatosViewModel
 {
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public bool TieneFoto { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public string Correo { get; set; } = "";
     [Required(ErrorMessage = "Escribe tu nombre completo."), StringLength(120)]
     public string NombreCompleto { get; set; } = "";
     [StringLength(20), RegularExpression(@"^\d{9}$", ErrorMessage = "Ingresa un teléfono de 9 dígitos.")]

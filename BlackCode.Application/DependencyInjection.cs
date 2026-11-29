@@ -45,6 +45,8 @@ public static class DependencyInjection
 
         // Features/Cuenta
         services.AddScoped<ICuentaService, CuentaService>();
+        services.AddScoped<IResumenCuentaService, ResumenCuentaService>();
+        services.AddScoped<IFotoPerfilService, FotoPerfilService>();
 
         // Features/Clientes
         services.AddScoped<IGestionClientesService, GestionClientesService>();

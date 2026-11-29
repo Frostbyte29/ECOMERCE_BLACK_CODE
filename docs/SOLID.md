@@ -1,5 +1,15 @@
 # SOLID en Black Code — dónde está cada principio
 
+## Cuenta del cliente
+
+| Principio | Archivo | Qué demuestra | Autor |
+|---|---|---|---|
+| SRP | `BlackCode.Application/Features/Cuenta/ResumenCuentaService.cs` | Consulta solo el resumen del cliente autenticado; no modifica pedidos ni datos personales. | Angelo |
+| DIP | `CuentaController`, `IResumenCuentaService`, `ICuentaService` | El controlador delega en contratos y entrega ViewModels; no consulta Infrastructure ni entidades desde Razor. | Angelo |
+| SRP / DIP | `FotoPerfilService`, `IAlmacenFotosPerfil`, `AlmacenFotosPerfil` | Application valida identidad y archivo; Infrastructure se ocupa de la persistencia privada y el reemplazo atómico. | Angelo |
+| OCP | `FotoPerfilService` e `IFormatoImagenProducto` | Reutiliza los validadores de imágenes registrados por DI sin modificar las clases que ya atienden las fotos de productos. | Angelo |
+| SRP | `_CuentaLayout`, `_NavegacionCuenta` | Centralizan la presentación y navegación del área personal mientras los controladores mantienen sus casos de uso. | Angelo |
+
 ## Panel administrativo
 
 | Principio | Archivo | Qué demuestra | Autor |
