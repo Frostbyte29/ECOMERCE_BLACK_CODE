@@ -67,3 +67,32 @@
 .product-grid .product-caption .product-price { font-size: 15px; }
 .image-editor { padding: 14px; }
 }
+
+.product-card .btn-favorito {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px;
+    justify-content: center;
+    align-items: center;
+    border-radius: 3px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+    .product-card .btn-favorito svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .product-card .btn-favorito:hover {
+        background-color: #f8f8f8;
+        transform: translateY(-1px);
+    }
+
+.product-card .btn-favorito--activo {
+    background-color: #fff5f5;
+}
+
+.product-card .btn-favorito:focus-visible {
+    outline: 2px solid #171717;
+    outline-offset: 3px;
+}

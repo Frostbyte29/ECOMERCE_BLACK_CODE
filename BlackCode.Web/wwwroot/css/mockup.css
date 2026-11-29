@@ -83,3 +83,217 @@ h1 { font-size: clamp(28px, 3vw, 40px); letter-spacing: -1px; }
     .admin-page .section { padding: 25px 5%; }
     .admin-page > .session-bar { padding: 12px 5%; }
 }
+@media (max-width: 700px) {
+    .hero-main {
+        min-height: 390px;
+    }
+
+    .hero-editorial .hero-copy {
+        top: 0;
+        transform: none;
+        padding: 32px 7%;
+        max-width: 100%;
+    }
+
+    .hero-editorial h1 {
+        font-size: clamp(30px, 8vw, 42px);
+        line-height: 1.08;
+        letter-spacing: -1px;
+        margin: 16px 0;
+    }
+}
+
+.main-nav {
+    font-size: 13px;
+    gap: 24px;
+}
+
+    .main-nav > a,
+    .nav-dropdown > a {
+        padding-top: 21px;
+        padding-bottom: 21px;
+        transition: opacity 0.2s ease;
+    }
+
+        .main-nav > a:hover,
+        .nav-dropdown > a:hover {
+            opacity: 0.65;
+        }
+
+@media (max-width: 900px) {
+    .main-nav {
+        gap: 16px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 700px) {
+    .main-nav {
+        gap: 20px;
+        font-size: 11px;
+    }
+}
+
+.product-grid .product-caption .eyebrow {
+    font-size: 9px;
+    letter-spacing: 1.1px;
+    line-height: 1.6;
+    color: #666;
+}
+
+.about-editorial .about-copy > p:not(.eyebrow) {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #c7c7c7;
+    max-width: 480px;
+}
+
+.footer__col li a {
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.footer__legal a {
+    font-size: 12px;
+}
+
+.footer__bottom {
+    font-size: 12px;
+}
+
+.footer__col li a,
+.footer__legal a {
+    transition: color 0.2s ease;
+}
+.hero-editorial .hero-copy {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    max-width: 650px;
+    padding: 65px 6% 45px;
+}
+
+.hero-editorial h1 {
+    margin-top: 18px;
+    margin-bottom: 18px;
+    font-size: clamp(42px, 4.5vw, 70px);
+    line-height: 1.08;
+    letter-spacing: -2px;
+}
+
+.hero-editorial .hero-copy .eyebrow {
+    margin-bottom: 12px;
+}
+
+.hero-editorial .hero-copy > p:not(.eyebrow) {
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+@media (max-height: 800px) and (min-width: 701px) {
+    .hero-editorial .hero-copy {
+        padding-top: 45px;
+        padding-bottom: 35px;
+    }
+}
+
+@media (max-width: 700px) {
+    .hero-editorial .hero-copy {
+        padding: 45px 7% 35px;
+    }
+
+    .hero-editorial h1 {
+        font-size: clamp(36px, 8vw, 52px);
+        line-height: 1.08;
+        letter-spacing: -1.5px;
+    }
+}
+.hero-main,
+.hero-editorial {
+    height: auto !important;
+    min-height: 520px !important;
+    overflow: visible !important;
+}
+
+    .hero-editorial .hero-copy {
+        padding-top: 55px !important;
+        padding-bottom: 55px !important;
+    }
+
+    .hero-editorial h1 {
+        font-size: clamp(42px, 4.5vw, 70px) !important;
+        line-height: 1.08 !important;
+        margin-bottom: 24px !important;
+    }
+
+@media (max-width: 700px) {
+    .hero-main,
+    .hero-editorial {
+        min-height: 480px !important;
+    }
+
+        .hero-editorial .hero-copy {
+            padding-top: 40px !important;
+            padding-bottom: 40px !important;
+        }
+}
+
+.hero,
+.hero-main,
+.hero-editorial {
+    height: 600px !important;
+    min-height: 600px !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+    .hero-copy,
+    .hero-editorial .hero-copy {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        transform: none !important;
+        max-width: 650px !important;
+        padding: 50px 6% !important;
+        box-sizing: border-box !important;
+    }
+
+    .hero h1,
+    .hero-editorial h1 {
+        font-size: clamp(42px, 4.5vw, 70px) !important;
+        line-height: 1.08 !important;
+        letter-spacing: -2px !important;
+        margin: 18px 0 24px !important;
+    }
+
+.hero-copy > p:not(.eyebrow) {
+    line-height: 1.7 !important;
+    margin-bottom: 20px !important;
+}
+
+.hero-art {
+    position: absolute;
+    inset: 0;
+}
+
+@media (max-width: 700px) {
+    .hero,
+    .hero-main,
+    .hero-editorial {
+        height: 550px !important;
+        min-height: 550px !important;
+    }
+
+        .hero-copy,
+        .hero-editorial .hero-copy {
+            padding: 40px 7% !important;
+            max-width: 100% !important;
+        }
+
+        .hero h1,
+        .hero-editorial h1 {
+            font-size: clamp(36px, 8vw, 52px) !important;
+            letter-spacing: -1.5px !important;
+        }
+}
