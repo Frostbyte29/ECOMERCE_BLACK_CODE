@@ -92,6 +92,29 @@ public sealed class ImagenProductoTests
         Assert.Empty(almacen.Eliminadas);
     }
 
+    [Fact]
+    public async Task Galeria_compensa_primera_carga_si_la_segunda_no_es_imagen()
+    {
+        var almacen = new AlmacenPrueba();
+        var productos = new ProductosPrueba();
+        using var valida = new MemoryStream(Png());
+        using var invalida = new MemoryStream([1,2,3]);
+        await Assert.ThrowsAsync<DomainException>(() => new EdicionProductoService(productos,Servicio(almacen))
+            .GuardarGaleriaAsync(Dto() with { Imagenes=[Dto().Imagen] }, [new(valida,"foto.png"),new(invalida,"falsa.jpg")]));
+        Assert.Null(productos.Guardado);
+        Assert.Equal("/img/productos/cargas/nueva.png",Assert.Single(almacen.Eliminadas));
+    }
+
+    [Fact]
+    public async Task Galeria_conserva_orden_y_agrega_nueva_foto_sin_borrar_archivos_existentes()
+    {
+        var almacen = new AlmacenPrueba(); var productos = new ProductosPrueba();
+        using var foto = new MemoryStream(Png());
+        await new EdicionProductoService(productos,Servicio(almacen)).GuardarGaleriaAsync(Dto() with { Imagenes=[Dto().Imagen] },[new(foto,"foto.png")]);
+        Assert.Equal(Dto().Imagen,productos.Guardado!.Imagen);
+        Assert.Equal(2,productos.Guardado.Imagenes!.Count); Assert.Empty(almacen.Eliminadas);
+    }
+
     private static ProductoEdicionDto Dto() => new(1, "Anillo", "anillo", "Descripción", 49m, 1, 1, 1, true, false,
         "/img/productos/catalogo/anillo-carmesi.jpg", [new(1, "7", 4, true)]);
     private sealed class UsuarioPrueba(bool admin) : IUsuarioActual

@@ -13,26 +13,27 @@
     <link rel="icon" type="image/png" href="~/img/marca/logo-blanco.png" media="(prefers-color-scheme: dark)" />
     <link rel="stylesheet" href="~/css/cuenta.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/panel-admin.css" asp-append-version="true" />
 </head>
-<body>
+<body class="admin-login">
 <section class="acceso-dividido">
 
     <div class="acceso-dividido__foto">
         <div class="acceso-dividido__capa"></div>
         <div class="acceso-dividido__editorial">
             <p class="acceso-dividido__marca">BLACK CODE</p>
-            <p class="acceso-dividido__lema">Diseño que<br />define carácter.</p>
+            <p class="admin-login-eyebrow">PANEL DE</p><p class="acceso-dividido__lema">administración</p><p class="admin-login-caption">MISMA EXCELENCIA.<br/>DETRÁS DE CADA DETALLE.</p>
         </div>
     </div>
 
     <div class="acceso-dividido__form">
         <a class="acceso-dividido__logo" href="/">
-            <img src="~/img/marca/logo-negro.png" alt="BLACK CODE" height="28" />
+            <span>BLACK <span style="font-weight:400">CODE</span></span>
         </a>
 
         <div class="acceso-dividido__contenido">
             <h1 class="cuenta__titulo">Acceso administrador</h1>
-            <p class="cuenta__subtitulo">Acceso exclusivo al panel de gestión.</p>
+            <p class="cuenta__subtitulo">GESTIONA, CRECE Y SIGUE CONSTRUYENDO<br/>LA MISMA ACTITUD.</p>
 
             <form asp-area="Admin" asp-controller="Acceso" asp-action="Login" method="post" class="cuenta__form" novalidate>
                 <input type="hidden" asp-for="ReturnUrl" />
@@ -71,7 +72,7 @@
                 </div>
 
                 <button type="submit" class="cuenta__boton cuenta__boton--oscuro">INGRESAR <span aria-hidden="true">→</span></button>
-            </form>
+            </form><p class="admin-login-security">Acceso exclusivo para personal autorizado.</p>
         </div>
     </div>
 

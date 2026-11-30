@@ -2,7 +2,7 @@ using BlackCode.Application.Common;
 
 namespace BlackCode.Application.Features.Cuenta;
 
-public record DatosClienteDto(string NombreCompleto, string? Telefono);
+public record DatosClienteDto(string NombreCompleto, string? Telefono, string Correo = "");
 
 public interface ICuentaService
 {

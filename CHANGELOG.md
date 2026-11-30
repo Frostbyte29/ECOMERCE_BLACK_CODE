@@ -2,6 +2,42 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · Versionado: [SemVer](https://semver.org/lang/es/)
 
+## [Unreleased]
+
+### Cuenta de cliente
+
+- Área personal basada en Usuario registrado V2: resumen, pedidos, favoritos,
+  direcciones, datos, cambio de contraseña y cierre de sesión con menú compartido.
+- Resumen con nombre, correo, contadores propios y los tres pedidos más recientes.
+- Foto de perfil con selección local, vista previa, reemplazo y eliminación.
+  JPG, PNG y WebP de hasta 5 MB, validación del contenido en servidor y acceso
+  exclusivo a la foto del cliente autenticado.
+- Fotos en `App_Data/perfiles`, fuera de la carpeta pública y de Git; no requieren
+  migraciones. El respaldo debe conservar esta carpeta junto con la base de datos.
+- Actualizar el nombre renueva el saludo de la sesión. Formularios y navegación
+  adaptados a escritorio y móvil. Guía: `docs/CUENTA_CLIENTE.md`.
+
+### Panel administrativo y portada
+
+- Acceso por `/Admin/Login` con destino al resumen y navegación única:
+  Resumen, Productos, Categorías, Pedidos, Clientes, Reportes y Configuración.
+- Resumen con ventas confirmadas del mes, pedidos por atender, clientes,
+  productos publicados, stock por talla y gráfico de los últimos doce meses.
+- Pedidos con filtros, detalle, confirmación de pago, preparación, envío,
+  entrega y cancelación con motivo. Una acción desde una pestaña desactualizada
+  deja un aviso y conserva el estado vigente; el stock se restituye una sola vez.
+- Productos con publicación independiente del stock, galería de hasta seis
+  imágenes, selección de portada, vista previa y alta de tallas sin borrar
+  variantes históricas. Los formularios bloquean el envío repetido.
+- Categorías, materiales y colores con edición modal y protección de registros
+  asociados a productos. Reporte por rango de fechas de Lima y exportación CSV.
+- Configuración comercial editable: envío, umbral gratuito, plazos, anuncios,
+  WhatsApp y redes; utiliza las claves existentes de `configuracion_tienda`.
+- Referencia visual: segunda fila de Administrador y portada V3 de Figma,
+  conservando las fotografías disponibles y los productos del catálogo.
+- Sin nuevas migraciones ni cambios de proveedor, autenticación o framework.
+- Guía de uso y validación en `docs/PANEL_ADMIN.md`.
+
 ## [0.3.0] - 2026-11-25
 
 ### Funciones de cuenta del cliente

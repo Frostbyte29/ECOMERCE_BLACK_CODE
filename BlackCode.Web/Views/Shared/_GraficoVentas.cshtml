@@ -1,0 +1,17 @@
+@model IReadOnlyList<MesPanelViewModel>
+@{
+ var maximo=Math.Max(1,Model.Select(m=>m.Total).DefaultIfEmpty(0).Max());
+ var inv=System.Globalization.CultureInfo.InvariantCulture;
+ var puntos=Model.Select((m,i)=>$"{(35+i*650m/Math.Max(1,Model.Count-1)).ToString("0.##",inv)},{(195-m.Total/maximo*165).ToString("0.##",inv)}").ToArray();
+}
+<figure class="sales-line-chart">
+<svg viewBox="0 0 720 225" role="img" aria-label="Evolución de ventas confirmadas en los últimos doce meses. Valores en la tabla desplegable.">
+<defs><linearGradient id="sales-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#555" stop-opacity=".24"/><stop offset="100%" stop-color="#555" stop-opacity=".01"/></linearGradient></defs>
+@foreach(var y in new[]{30,85,140,195}){<line x1="35" y1="@y" x2="685" y2="@y" stroke="#e3e3e3" stroke-dasharray="3 5"/>}
+<polygon points="35,195 @string.Join(" ",puntos) 685,195" fill="url(#sales-fill)"/>
+<polyline points="@string.Join(" ",puntos)" fill="none" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+@for(var i=0;i<Model.Count;i++){var xy=puntos[i].Split(',');<circle cx="@xy[0]" cy="@xy[1]" r="3" fill="#111"><title>@Model[i].Mes: @Dinero(Model[i].Total)</title></circle>}
+</svg>
+<div class="sales-line-labels">@foreach(var mes in Model){<span>@mes.Mes</span>}</div>
+<details class="sales-data"><summary>Ver importes mensuales</summary><table class="table table-sm"><thead><tr><th>Mes</th><th>Ventas</th></tr></thead><tbody>@foreach(var mes in Model){<tr><td>@mes.Mes</td><td>@Dinero(mes.Total)</td></tr>}</tbody></table></details>
+</figure>

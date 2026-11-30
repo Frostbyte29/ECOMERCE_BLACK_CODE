@@ -432,6 +432,9 @@ FodyWeavers.xsd
 tests/browser/*-results.json
 tests/browser/browser-failure.png
 
+# Fotos personales privadas, se respaldan con los datos del servidor
+**/App_Data/perfiles/
+
 # Cargas del administrador en ejecución (se respaldan junto con la base de datos)
 BlackCode.Web/wwwroot/img/productos/cargas/
 

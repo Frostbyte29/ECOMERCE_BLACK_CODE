@@ -1,0 +1,14 @@
+@model ReportesPanelViewModel
+@{
+ ViewData["Title"]="Reportes";
+ var porDia=Model.Ventas.GroupBy(v=>DateOnly.FromDateTime(v.Fecha.AddHours(-5))).OrderBy(g=>g.Key).ToList();
+ var maxVenta=Math.Max(1,porDia.Select(g=>g.Sum(v=>v.Total)).DefaultIfEmpty(0).Max());
+}
+<section class="admin-page"><header class="admin-heading"><div><p class="admin-eyebrow">RESULTADOS</p><h1>Reportes</h1><p>Ventas con pago confirmado. Fechas según la hora de Lima.</p></div></header><div asp-validation-summary="All"></div>
+<form method="get" class="admin-filters"><div><label for="desde">Desde</label><input type="date" class="form-control" id="desde" name="desde" value="@Model.Desde.ToString("yyyy-MM-dd")" required/></div><div><label for="hasta">Hasta (incluido)</label><input type="date" class="form-control" id="hasta" name="hasta" value="@Model.Hasta.ToString("yyyy-MM-dd")" required/></div><button class="btn btn-dark">Consultar</button></form>
+<div class="admin-stats"><div><span>Ventas confirmadas</span><strong>@Dinero(Model.Ventas.Sum(v=>v.Total))</strong></div><div><span>Pedidos</span><strong>@Model.Ventas.Count</strong></div><div><span>Ticket promedio</span><strong>@Dinero(Model.Ventas.Count==0?0:Model.Ventas.Average(v=>v.Total))</strong></div></div>
+<section class="admin-card"><h2>Ventas del período</h2>
+@if(porDia.Count==0){<p class="admin-empty">Aún no hay ventas confirmadas en este período.</p>}else{
+<div class="report-bars" aria-label="Ventas por día con compras confirmadas">@foreach(var dia in porDia){var total=dia.Sum(v=>v.Total);<div class="report-day"><span>@Dinero(total)</span><div class="report-track"><div style="height:@((total/maxVenta*100).ToString("0.##",System.Globalization.CultureInfo.InvariantCulture))%"></div></div><small>@dia.Key.ToString("dd/MM")</small></div>}</div>}
+</section>
+<section class="admin-card"><div class="admin-card-title"><h2>Detalle de ventas</h2>@if(ViewData.ModelState.IsValid){<a asp-action="ExportarVentas" asp-route-desde="@Model.Desde.ToString("yyyy-MM-dd")" asp-route-hasta="@Model.Hasta.ToString("yyyy-MM-dd")">Descargar CSV ↓</a>}</div><partial name="_TablaVentasPanel" model="Model.Ventas"/></section></section>

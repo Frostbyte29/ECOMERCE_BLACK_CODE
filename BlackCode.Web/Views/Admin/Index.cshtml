@@ -1,4 +1,18 @@
-@model AdminViewModel
-@{ViewData["Title"]="Administración";}
-@section Styles { <partial name="_EstilosCompras" /> }
-<section class="section"><p class="eyebrow">BLACKCODE / ADMINISTRACIÓN</p><div class="section-heading"><h1>Panel general</h1><a class="button" href="/Admin/Producto">Crear producto +</a></div><nav class="admin-tabs"><a class="active" href="/Admin">Productos e inventario</a><a href="/Admin/Pedidos">Gestionar pedidos →</a></nav><div class="actions report-actions" id="reportes"><a class="underlined" href="/Admin/Reporte?formato=csv">Exportar inventario CSV ↓</a><a class="underlined" href="/Admin/Reporte?formato=json">Exportar inventario JSON ↓</a></div><div class="stats"><div><span>Productos</span><strong>@Model.Productos</strong></div><div><span>Pedidos</span><strong>@Model.Pedidos</strong></div><div><span>Ventas no canceladas</span><strong>@Dinero(Model.Ventas)</strong></div><div><span>Clientes / carritos invitados</span><strong>@Model.Clientes / @Model.CarritosInvitados</strong></div></div><div class="table-scroll" id="inventario"><table><thead><tr><th>Producto</th><th>Precio</th><th>Stock total</th><th>Visibilidad</th><th>Acciones</th></tr></thead><tbody>@foreach(var p in Model.Lista){<tr><td><div class="table-product"><img src="@p.Imagen" alt=""/><span>@p.Nombre</span></div></td><td>@Dinero(p.Precio)</td><td>@p.Variantes.Sum(v=>v.Stock)</td><td><span class="badge">@(p.Publicado?"Publicado":"Borrador")</span></td><td><div class="actions"><a href="/Admin/Producto/@p.Id">Editar ↗</a><form asp-action="Eliminar" method="post" data-confirm="¿Retirar este producto? Si tiene pedidos, se conservará como borrador."><input type="hidden" name="id" value="@p.Id"/><button class="remove-button">Retirar</button></form></div></td></tr>}</tbody></table></div></section>
+@model ResumenPanelViewModel
+@{ ViewData["Title"]="Resumen"; }
+<section class="admin-page">
+<header class="admin-heading"><div><p class="admin-eyebrow">BLACK CODE / ADMINISTRACIÓN</p><h1>Resumen</h1><p>Una mirada completa a tu negocio.</p></div><a class="btn btn-dark" href="/Admin/Reportes">Ver reportes ↗</a></header>
+<div class="admin-stats admin-stats-editorial">
+<a href="/Admin/Reportes"><span>Ventas del mes</span><strong>@Dinero(Model.VentasMes)</strong><small>Pagos confirmados · Lima</small></a>
+<a href="/Admin/Pedidos"><span>Pedidos por atender</span><strong>@Model.PorAtender</strong><small>Pendientes, pagados y en preparación</small></a>
+<a href="/Admin/Clientes"><span>Clientes</span><strong>@Model.Clientes</strong><small>Registrados en la tienda</small></a>
+<a href="/Admin/Productos?publicacion=publicado"><span>Productos activos</span><strong>@Model.ProductosActivos</strong><small>Publicados en el catálogo</small></a>
+</div>
+<div class="admin-columns"><section class="admin-card"><h2>Ventas de los últimos 12 meses</h2><p class="text-secondary small">Importes en soles. Solo pagos aprobados, excluye pedidos cancelados.</p>
+<partial name="_GraficoVentas" model="Model.Meses"/>
+</section><section class="admin-card"><div class="admin-card-title"><h2>Productos con bajo stock</h2><a href="/Admin/Productos?stock=bajo">Ver todos →</a></div>
+@if(Model.StockBajo.Count==0){<p class="admin-empty">No hay tallas con stock bajo.</p>}
+@foreach(var p in Model.StockBajo){<a class="stock-item" href="/Admin/Producto/@p.Id"><img src="@p.Imagen" alt=""/><span>@p.Nombre<small>Talla @p.Talla</small></span><strong class="text-danger">@p.Stock<small>en stock</small></strong></a>}
+</section></div>
+<section class="admin-card"><div class="admin-card-title"><h2>Pedidos recientes</h2><a href="/Admin/Pedidos">Ver todos →</a></div><partial name="_TablaVentasPanel" model="Model.Recientes" /></section>
+</section>

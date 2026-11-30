@@ -10,6 +10,7 @@
 <div class="menu-cuenta" id="menu-cuenta">
     <button type="button"
             class="menu-cuenta__btn"
+            aria-label="Mi cuenta"
             aria-haspopup="true"
             aria-expanded="false"
             aria-controls="menu-cuenta-dropdown"
@@ -36,10 +37,14 @@
             {
                 <a class="menu-cuenta__item" asp-controller="Cuenta" asp-action="Index" role="menuitem">Mi cuenta</a>
                 <a class="menu-cuenta__item" asp-controller="Pedidos" asp-action="Index" role="menuitem">Mis pedidos</a>
+                <a class="menu-cuenta__item" asp-controller="Favoritos" asp-action="Index" role="menuitem">Favoritos</a>
+                <a class="menu-cuenta__item" asp-controller="Direcciones" asp-action="Index" role="menuitem">Direcciones</a>
+                <a class="menu-cuenta__item" asp-controller="Cuenta" asp-action="MisDatos" role="menuitem">Mis datos</a>
+                <a class="menu-cuenta__item" asp-controller="Cuenta" asp-action="CambiarContrasena" role="menuitem">Cambio de contraseña</a>
             }
             @if (esAdmin)
             {
-                <a class="menu-cuenta__item" asp-area="Admin" asp-controller="Clientes" asp-action="Index" role="menuitem">Panel</a>
+                <a class="menu-cuenta__item" asp-area="" asp-controller="Admin" asp-action="Index" role="menuitem">Panel</a>
             }
             <form class="menu-cuenta__form" asp-controller="Cuenta" asp-action="Logout" method="post">
                 <button type="submit" role="menuitem">Cerrar sesión</button>
