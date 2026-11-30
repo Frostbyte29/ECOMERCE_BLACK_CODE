@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · Versiona
 
 ## [Unreleased]
 
+### Estilos de la tienda
+
+- Ajustes visuales en la portada (altura, textos y vista móvil), navegación,
+  textos del catálogo, bloque "Nosotros" y pie de página.
+- Botón de favorito de las tarjetas con área mínima de 44 px y estilos para
+  cursor encima, activo y foco.
+
 ### Cuenta de cliente
 
 - Área personal basada en Usuario registrado V2: resumen, pedidos, favoritos,
@@ -191,6 +198,3 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · Versiona
 - CSS base de la tienda (`blackcode.css`) con variables en `:root` y diseño responsivo.
 - ViewComponent `MenuCuenta`: sin sesión muestra "Iniciar sesión / Crear cuenta"; con sesión muestra nombre y opciones.
 - Corrección en validación de sesión: petición cancelada por el cliente ya no invalida la cookie.
-
-#### Eliminado
-- Enlace de recuperación de contraseña del formulario de login (se implementará por correo más adelante).
