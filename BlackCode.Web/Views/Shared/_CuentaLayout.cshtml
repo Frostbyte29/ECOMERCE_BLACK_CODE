@@ -1,0 +1,30 @@
+@{
+    Layout = "_Layout";
+    ViewData["EsCuentaCliente"] = true;
+}
+@section Styles {
+    <partial name="_EstilosCompras" />
+    <link rel="stylesheet" href="~/css/cuenta.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/mi-cuenta.css" asp-append-version="true" />
+}
+<div class="account-shell">
+    <nav class="account-breadcrumb" aria-label="Ruta de navegación">
+        <a asp-controller="Home" asp-action="Index">Inicio</a><span aria-hidden="true">›</span>
+        <a asp-controller="Cuenta" asp-action="Index">Mi cuenta</a>
+    </nav>
+    <header class="account-heading">
+        <h1>Mi cuenta</h1>
+        <p>Gestiona tu cuenta de forma rápida y segura.</p>
+    </header>
+    <div class="account-layout">
+        <partial name="_NavegacionCuenta" />
+        <div class="account-content">
+            @if (TempData["Ok"] is string ok) { <div class="notice" role="status">@ok</div> }
+            @if (TempData["Error"] is string error) { <div class="notice error" role="alert">@error</div> }
+            @if (TempData["Exito"] is string exito) { <div class="notice" role="status">@exito</div> }
+            @RenderBody()
+        </div>
+    </div>
+</div>
+@section Scripts { @await RenderSectionAsync("Scripts", required: false) }

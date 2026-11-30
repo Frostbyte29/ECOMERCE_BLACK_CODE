@@ -11,6 +11,17 @@ namespace BlackCode.Web.Security;
 /// </summary>
 public static class CookieSesion
 {
+    public static async Task ActualizarNombreAsync(HttpContext http, string nombre)
+    {
+        var sesion = await http.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        if (sesion.Principal?.Identity is not ClaimsIdentity identidad) return;
+        var actualizada = new ClaimsIdentity(identidad);
+        foreach (var claim in actualizada.FindAll(ClaimTypes.Name).ToList()) actualizada.RemoveClaim(claim);
+        actualizada.AddClaim(new Claim(ClaimTypes.Name, nombre));
+        await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
+            new ClaimsPrincipal(actualizada), sesion.Properties);
+    }
+
     private static readonly TimeSpan DuracionPersistente = TimeSpan.FromDays(14);
 
     public static ClaimsPrincipal CrearPrincipal(SesionUsuario sesion)

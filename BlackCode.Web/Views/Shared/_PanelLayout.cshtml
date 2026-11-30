@@ -16,16 +16,18 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/panel-admin.css" asp-append-version="true" />
 </head>
 <body class="panel">
 
     <header class="panel__barra">
-        <a class="panel__marca" asp-area="Admin" asp-controller="Clientes" asp-action="Index">
+        <a class="panel__marca" asp-area="" asp-controller="Admin" asp-action="Index">
             <img src="~/img/marca/logo-blanco.png" class="panel__marca-logo" alt="" />BLACK <span>CODE</span> <small>Panel</small>
         </a>
 
         @if (esAdmin)
         {
+            <form class="panel-search" action="/Admin/Productos" method="get" role="search"><label class="visually-hidden" for="panel-buscar">Buscar productos en el panel</label><span aria-hidden="true">⌕</span><input type="search" name="buscar" id="panel-buscar" placeholder="Buscar productos en el panel…"/><button type="submit" aria-label="Buscar productos">→</button></form>
             <div class="panel__usuario">
                 <span class="panel__saludo">Hola, <strong>@primerNombre</strong></span>
                 <div class="panel__avatar-wrap dropdown">
@@ -56,15 +58,21 @@
         {
             <nav class="panel__sidebar" aria-label="Menú del panel">
                 @await Component.InvokeAsync("MenuPanel")
+                <div class="panel-promo"><span>PIEZAS QUE HABLAN<br/>DE ACTITUD.</span></div>
+                <a class="panel__menu-item panel-store" href="/">↗ Ver tienda</a>
             </nav>
         }
         <main class="panel__contenido">
+            @foreach(var key in new[] { "Exito", "Error", "Ok" }) {
+                if(TempData[key] is string aviso) { <div class="alert @(key=="Error"?"alert-warning":"alert-success") panel-notice" role="status">@aviso</div> }
+            }
             @RenderBody()
         </main>
     </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/panel-admin.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

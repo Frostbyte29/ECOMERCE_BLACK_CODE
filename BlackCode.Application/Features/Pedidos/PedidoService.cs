@@ -61,13 +61,18 @@ public sealed class PedidoService(IAppDbContext db, IUsuarioActual usuario, ICar
             .ToDictionaryAsync(x => x.Id, x => x.Slug);
         return Mapear(p, slugs);
     }
-    public async Task CambiarEstadoAsync(int id, EstadoPedido estado) {
+    public async Task CambiarEstadoAsync(int id, EstadoPedido estado, string? motivo = null, EstadoPedido? esperado = null) {
         if (!usuario.EsAdmin) throw new DomainException("Acceso restringido.");
         await using var tx = await db.BeginTransactionAsync();
         var pedido = await db.Pedidos.Include(p => p.Items).Include(p => p.Pago).SingleOrDefaultAsync(p => p.Id == id) ?? throw new DomainException("Pedido no encontrado.");
+        if (esperado.HasValue && pedido.Estado != esperado.Value)
+            throw new DomainException("El pedido ya cambió en otra ventana. Se muestra su estado actual; revisa antes de continuar.");
+        if (pedido.Estado == estado) throw new DomainException("Esta acción ya se realizó. El pedido está actualizado.");
+        if (estado == EstadoPedido.Cancelado && (string.IsNullOrWhiteSpace(motivo) || motivo.Trim().Length > 300))
+            throw new DomainException("Indica el motivo de cancelación (hasta 300 caracteres).");
         var anterior = pedido.Estado;
         var now = reloj.GetUtcNow().UtcDateTime;
-        pedido.CambiarEstado(estado,UsuarioId,now);
+        pedido.CambiarEstado(estado,UsuarioId,now, estado == EstadoPedido.Cancelado ? motivo!.Trim() : null);
         // Comparación atómica del estado: evita dos cancelaciones y dos reposiciones simultáneas.
         var afectados = await db.Pedidos.Where(p => p.Id == id && p.Estado == anterior).ExecuteUpdateAsync(s => s.SetProperty(p => p.Estado,estado));
         if (afectados != 1) throw new DomainException("Otro administrador actualizó el pedido. Recarga la página.");
@@ -112,6 +117,6 @@ public sealed class PedidoService(IAppDbContext db, IUsuarioActual usuario, ICar
     private static PedidoDto Mapear(Pedido p, IReadOnlyDictionary<int, string>? slugs = null) => new(
         p.Id, p.Codigo, p.EnvioNombreCompleto, "", p.Estado, p.Subtotal, p.CostoEnvio, p.Total, p.CreadoUtc, p.EnvioDireccion, p.EnvioDistrito,
         p.Items.Select(i => new LineaPedidoDto(i.NombreProductoCopia, i.TallaCopia, i.PrecioUnitario, i.Cantidad, i.TotalLinea, slugs?.GetValueOrDefault(i.VarianteId))).ToList(),
-        p.Historial.OrderBy(h => h.CambiadoUtc).Select(h => new HistorialDto(h.EstadoNuevo.ToString(), h.CambiadoUtc)).ToList(),
+        p.Historial.OrderBy(h => h.CambiadoUtc).Select(h => new HistorialDto(h.EstadoNuevo.ToString(), h.CambiadoUtc, h.Nota)).ToList(),
         p.Pago?.Metodo, p.Pago?.Estado, p.Pago?.Referencia);
 }

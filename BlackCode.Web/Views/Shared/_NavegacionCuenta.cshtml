@@ -1,0 +1,24 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var opciones = new[] {
+        ("Cuenta", "Index", "Resumen", "home"),
+        ("Pedidos", "Index", "Mis pedidos", "box"),
+        ("Favoritos", "Index", "Favoritos", "heart"),
+        ("Direcciones", "Index", "Direcciones", "pin"),
+        ("Cuenta", "MisDatos", "Mis datos", "user"),
+        ("Cuenta", "CambiarContrasena", "Cambio de contraseña", "lock")
+    };
+}
+<nav class="account-nav" aria-label="Mi cuenta">
+    @foreach (var (ctrl, act, texto, icono) in opciones)
+    {
+        var activo = controller == ctrl && (ctrl != "Cuenta" || action == act);
+        <a asp-area="" asp-controller="@ctrl" asp-action="@act" aria-current="@(activo ? "page" : null)">
+            <partial name="_IconoCuenta" model="icono" /><span>@texto</span>
+        </a>
+    }
+    <form asp-area="" asp-controller="Cuenta" asp-action="Logout" method="post">
+        <button type="submit"><partial name="_IconoCuenta" model='@("logout")' /><span>Cerrar sesión</span></button>
+    </form>
+</nav>

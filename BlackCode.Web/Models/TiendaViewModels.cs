@@ -15,6 +15,10 @@ public record FavoritoViewModel(int ProductoId, string Nombre, string Slug, stri
 // Mi cuenta — Mis datos
 public class MisDatosViewModel
 {
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public bool TieneFoto { get; set; }
+    [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
+    public string Correo { get; set; } = "";
     [Required(ErrorMessage = "Escribe tu nombre completo."), StringLength(120)]
     public string NombreCompleto { get; set; } = "";
     [StringLength(20), RegularExpression(@"^\d{9}$", ErrorMessage = "Ingresa un teléfono de 9 dígitos.")]
@@ -115,7 +119,7 @@ public class CheckoutViewModel
 }
 public record LineaPedidoViewModel(string Producto, string Talla, decimal Precio, int Cantidad, decimal Total, string? ProductoSlug = null);
 public record MetodoPagoViewModel(string Codigo, string Nombre, string? ImagenQr = null, bool QrDisponible = false);
-public record HistorialViewModel(string Estado, DateTime Fecha);
+public record HistorialViewModel(string Estado, DateTime Fecha, string? Nota = null);
 public record PedidoViewModel(int Id, string Codigo, string Cliente, string Estado, decimal Subtotal, decimal Envio, decimal Total, DateTime Fecha, string Direccion, string Distrito, IReadOnlyList<LineaPedidoViewModel> Lineas, IReadOnlyList<HistorialViewModel> Historial, IReadOnlyList<string> Siguientes, string? PagoMetodo = null, string? PagoEstado = null, string? PagoReferencia = null);
 public class VarianteEdicionViewModel
 {
@@ -137,6 +141,8 @@ public class ProductoEdicionViewModel
     public bool Publicado { get; set; } = true; public bool Destacado { get; set; }
     [Required] public string Imagen { get; set; } = "/img/productos/catalogo/anillo-carmesi.jpg";
     [Display(Name = "Imagen del producto")] public IFormFile? ArchivoImagen { get; set; }
+    public List<IFormFile> ArchivosImagen { get; set; } = [];
+    public List<string> Imagenes { get; set; } = [];
     public List<VarianteEdicionViewModel> Variantes { get; set; } = [new()];
     public IReadOnlyList<OpcionViewModel> Categorias { get; set; } = []; public IReadOnlyList<OpcionViewModel> Colores { get; set; } = []; public IReadOnlyList<OpcionViewModel> Materiales { get; set; } = [];
 }
@@ -145,8 +151,8 @@ public static class TiendaMapper
 {
     public static ProductoViewModel Producto(ProductoDto p, bool esFavorito = false) => new(p.Id, p.Nombre, p.Slug, p.Descripcion, p.Precio, p.Categoria, p.Color, p.Material, p.MaterialDescripcion, p.Imagen, p.Destacado, p.Variantes.Select(v => new VarianteViewModel(v.Id, v.Talla, v.Stock, v.Activo)).ToList(), p.CategoriaId, p.Imagenes, esFavorito);
     public static CarritoViewModel Carrito(CarritoDto c) => new(c.Lineas.Select(l => new LineaCarritoViewModel(l.VarianteId, l.ProductoId, l.Nombre, l.Talla, l.Imagen, l.Precio, l.Cantidad, l.Stock, l.Disponible)).ToList(), new(c.Totales.Subtotal, c.Totales.Descuento, c.Totales.Envio, c.Totales.Total));
-    public static PedidoViewModel Pedido(PedidoDto p) => new(p.Id, p.Codigo, p.Cliente, p.Estado.ToString(), p.Subtotal, p.Envio, p.Total, p.Fecha, p.Direccion, p.Distrito, p.Lineas.Select(l => new LineaPedidoViewModel(l.Producto, l.Talla, l.Precio, l.Cantidad, l.Total, l.ProductoSlug)).ToList(), p.Historial.Select(h => new HistorialViewModel(h.Estado, h.Fecha)).ToList(), BlackCode.Domain.Pedidos.TransicionesPedido.SiguientesEstados(p.Estado).Select(e => e.ToString()).ToList(), p.PagoMetodo?.ToString(), p.PagoEstado?.ToString(), p.PagoReferencia);
-    public static ProductoEdicionViewModel Edicion(ProductoEdicionDto p) => new() { Id = p.Id, Nombre = p.Nombre, Slug = p.Slug, Descripcion = p.Descripcion, Precio = p.Precio, CategoriaId = p.CategoriaId, ColorId = p.ColorId, MaterialId = p.MaterialId, Publicado = p.Publicado, Destacado = p.Destacado, Imagen = p.Imagen, Variantes = p.Variantes.Select(v => new VarianteEdicionViewModel { Id = v.Id, Talla = v.Talla, Stock = v.Stock, Activo = v.Activo }).ToList() };
+    public static PedidoViewModel Pedido(PedidoDto p) => new(p.Id, p.Codigo, p.Cliente, p.Estado.ToString(), p.Subtotal, p.Envio, p.Total, p.Fecha, p.Direccion, p.Distrito, p.Lineas.Select(l => new LineaPedidoViewModel(l.Producto, l.Talla, l.Precio, l.Cantidad, l.Total, l.ProductoSlug)).ToList(), p.Historial.Select(h => new HistorialViewModel(h.Estado, h.Fecha, h.Nota)).ToList(), BlackCode.Domain.Pedidos.TransicionesPedido.SiguientesEstados(p.Estado).Select(e => e.ToString()).ToList(), p.PagoMetodo?.ToString(), p.PagoEstado?.ToString(), p.PagoReferencia);
+    public static ProductoEdicionViewModel Edicion(ProductoEdicionDto p) => new() { Id = p.Id, Nombre = p.Nombre, Slug = p.Slug, Descripcion = p.Descripcion, Precio = p.Precio, CategoriaId = p.CategoriaId, ColorId = p.ColorId, MaterialId = p.MaterialId, Publicado = p.Publicado, Destacado = p.Destacado, Imagen = p.Imagen, Imagenes = p.Imagenes?.ToList() ?? [p.Imagen], Variantes = p.Variantes.Select(v => new VarianteEdicionViewModel { Id = v.Id, Talla = v.Talla, Stock = v.Stock, Activo = v.Activo }).ToList() };
     public static FavoritoViewModel Favorito(BlackCode.Application.Features.Favoritos.FavoritoDto f) => new(f.ProductoId, f.Nombre, f.Slug, f.Imagen, f.Precio, f.Categoria, f.HayStock);
     public static DireccionListaViewModel Direccion(DireccionDto d) => new(d.Id, d.NombreCompleto, d.Telefono, d.Direccion, d.Distrito, d.Referencia, d.EsPredeterminada);
     public static ResenaListaViewModel Resena(BlackCode.Application.Features.Resenas.ResenaDto r) => new(r.Autor, r.Calificacion, r.Comentario, r.Fecha);

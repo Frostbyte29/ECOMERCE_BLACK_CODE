@@ -34,7 +34,7 @@ public sealed class CuentaService(
     public async Task<DatosClienteDto?> ObtenerDatosAsync(int usuarioId, CancellationToken ct = default)
     {
         var u = await db.Usuarios.AsNoTracking().FirstOrDefaultAsync(x => x.Id == usuarioId, ct);
-        return u is null ? null : new DatosClienteDto(u.NombreCompleto, u.Telefono);
+        return u is null ? null : new DatosClienteDto(u.NombreCompleto, u.Telefono, u.Correo);
     }
 
     public async Task<ResultadoOperacion> ActualizarDatosAsync(int usuarioId, string nombreCompleto, string? telefono, CancellationToken ct = default)
