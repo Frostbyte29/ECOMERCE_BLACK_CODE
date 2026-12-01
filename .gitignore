@@ -310,10 +310,6 @@ FakesAssemblies/
 # Node.js Tools for Visual Studio
 .ntvs_analysis.dat
 node_modules/
-review/guest-stage/
-review/account-stage/
-review/admin-stage/
-review/checkout-stage/
 
 # Visual Studio 6 build log
 *.plg
@@ -430,3 +426,15 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Configuración local exclusiva del prototipo
+.local/
+tests/browser/*-results.json
+tests/browser/browser-failure.png
+
+# Fotos personales privadas, se respaldan con los datos del servidor
+**/App_Data/perfiles/
+
+# Cargas del administrador en ejecución (se respaldan junto con la base de datos)
+BlackCode.Web/wwwroot/img/productos/cargas/
+

@@ -1,0 +1,38 @@
+@model ResumenCuentaViewModel
+@{ ViewData["Title"] = "Mi cuenta"; Layout = "_CuentaLayout"; }
+<section aria-label="Resumen de mi cuenta">
+    <div class="account-profile">
+        @if (Model.TieneFoto)
+        { <img class="account-avatar" src="@Url.Action("FotoPerfil", "Cuenta")" alt="Foto de perfil de @Model.NombreCompleto" width="80" height="80" /> }
+        else
+        { <span class="account-avatar" aria-label="Iniciales de @Model.NombreCompleto">@Model.Iniciales</span> }
+        <div class="account-profile__name">
+            <h2>Hola, @Model.PrimerNombre.</h2><p>@Model.Correo</p>
+            <span class="account-membership">◇ Miembro Black Code</span>
+        </div>
+        <div class="account-welcome"><span aria-hidden="true">✦</span><div><strong>Tu espacio Black Code</strong><p>Gracias por ser parte de BLACK CODE.<br />Sigamos explorando nuevas piezas.</p></div></div>
+    </div>
+    <div class="account-stats">
+        <a asp-controller="Pedidos" asp-action="Index"><partial name="_IconoCuenta" model='@("box")' /><div><strong>@Model.Pedidos</strong><h2>Pedidos</h2><span>Ver mis pedidos →</span></div></a>
+        <a asp-controller="Favoritos" asp-action="Index"><partial name="_IconoCuenta" model='@("heart")' /><div><strong>@Model.Favoritos</strong><h2>Favoritos</h2><span>Ver mis favoritos →</span></div></a>
+        <a asp-controller="Direcciones" asp-action="Index"><partial name="_IconoCuenta" model='@("pin")' /><div><strong>@Model.Direcciones</strong><h2>Direcciones</h2><span>Administrar direcciones →</span></div></a>
+    </div>
+    <div class="account-section-heading"><h2>Mis pedidos recientes</h2><a asp-controller="Pedidos" asp-action="Index">Ver todos →</a></div>
+    @if (Model.Recientes.Count == 0)
+    {
+        <div class="account-empty"><partial name="_IconoCuenta" model='@("box")' /><h3>Tu próxima pieza te espera.</h3><p>Aún no has realizado pedidos. Aquí podrás ver su estado y consultar tus compras.</p><a class="button" asp-controller="Catalogo" asp-action="Index">Explorar la colección →</a></div>
+    }
+    else
+    {
+        <div class="table-scroll" role="region" aria-label="Pedidos recientes" tabindex="0">
+            <table class="account-orders"><thead><tr><th scope="col">Pedido</th><th scope="col">Fecha</th><th scope="col">Productos</th><th scope="col">Estado</th><th scope="col">Total</th><th scope="col">Acciones</th></tr></thead>
+            <tbody>@foreach (var p in Model.Recientes)
+            {
+                <tr><td>@p.Codigo</td><td>@Fecha(p.Fecha)</td><td><div class="account-order-product">
+                    @if (!string.IsNullOrEmpty(p.Imagen)) { <img src="@p.Imagen" alt="" width="42" height="42" loading="lazy" /> }
+                    <div>@p.Producto<small>@p.Unidades @(p.Unidades == 1 ? "unidad" : "unidades") en el pedido</small></div>
+                </div></td><td><span class="account-status" data-state="@p.Estado">@Estado(p.Estado)</span></td><td class="account-money">@Dinero(p.Total)</td><td><a asp-controller="Pedidos" asp-action="Detalle" asp-route-id="@p.Id" aria-label="Ver detalles de @p.Codigo">Ver detalles →</a></td></tr>
+            }</tbody></table>
+        </div>
+    }
+</section>

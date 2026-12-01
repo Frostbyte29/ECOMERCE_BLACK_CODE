@@ -1,100 +1,80 @@
-using BlackCode.Web.Data;
-using BlackCode.Web.Models;
-using BlackCode.Web.Services;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+using BlackCode.Application;
+using BlackCode.Application.Abstractions;
+using BlackCode.Domain.Usuarios;
+using BlackCode.Infrastructure;
+using BlackCode.Infrastructure.Persistence;
+using BlackCode.Web.Security;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+// ---------- MVC + protección antiforgery en TODOS los POST ----------
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
 
-var connectionString = builder.Configuration.GetConnectionString("BlackCode")
-    ?? throw new InvalidOperationException("No se encontró la cadena de conexión 'BlackCode'.");
-
-// "MySqlServerVersion" (ej. 8.0.36-mysql) es opcional; permite crear migraciones sin conexión a MySQL.
-var serverVersion = builder.Configuration["MySqlServerVersion"] is { Length: > 0 } version
-    ? ServerVersion.Parse(version)
-    : null;
-
-builder.Services.AddDbContext<BlackCodeContext>(options =>
-    options.UseMySql(
-        connectionString,
-        serverVersion ?? ServerVersion.AutoDetect(connectionString)));
-
-// Usuarios y roles (Cliente / Admin). El módulo de login puede cambiar estas reglas.
-builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
-    {
-        options.User.RequireUniqueEmail = true;
-        options.Password.RequiredLength = 6;
-        options.Password.RequireNonAlphanumeric = false;
-        options.Password.RequireUppercase = false;
-    })
-    .AddEntityFrameworkStores<BlackCodeContext>()
-    .AddDefaultTokenProviders();
-
-builder.Services.ConfigureApplicationCookie(options =>
-{
-    options.LoginPath = "/Cuenta/Login";
-    options.LogoutPath = "/Cuenta/Logout";
-    options.AccessDeniedPath = "/Cuenta/AccesoDenegado";
-});
-// Comprueba en cada petición el sello de seguridad. Al desactivar una cuenta se renueva
-// ese sello y las sesiones abiertas quedan invalidadas en la siguiente petición.
-builder.Services.Configure<SecurityStampValidatorOptions>(options =>
-    options.ValidationInterval = TimeSpan.Zero);
-
-// Carrito en sesión.
-builder.Services.AddDistributedMemoryCache();
-builder.Services.AddSession(options =>
-{
-    options.IdleTimeout = TimeSpan.FromHours(2);
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-});
+// ---------- Raíz de composición (DIP): aquí se conectan las abstracciones con sus implementaciones ----------
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<CartService>();
-builder.Services.AddScoped<OrderService>();
-builder.Services.AddHostedService<PendingOrderExpirationWorker>();
-builder.Services.AddScoped<FavoriteService>();
+builder.Services.AddScoped<CarritoIdentidad>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<IUsuarioActual, UsuarioActualHttp>();
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
+
+// ---------- Sesión con cookie (no JWT: en MVC la cookie HttpOnly es lo correcto) ----------
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "bc_auth";
+        options.LoginPath = "/Cuenta/Login";
+        options.LogoutPath = "/Cuenta/Logout";
+        options.AccessDeniedPath = "/Cuenta/AccesoDenegado";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Events.OnRedirectToLogin = EventosCookie.RedirigirAlLogin;
+        options.Events.OnValidatePrincipal = EventosCookie.ValidarSesion;
+    });
+builder.Services.AddAuthorization(options =>
+    options.AddPolicy("NoEsAdministrador", policy =>
+        policy.RequireAssertion(ctx =>
+            !ctx.User.IsInRole(nameof(RolUsuario.Admin)))));
 
 var app = builder.Build();
 
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error");
+    // Aplica migraciones y carga datos de demo (los compañeros no necesitan correr Update-Database)
+    using var scope = app.Services.CreateScope();
+    await DbSeeder.SeedAsync(scope.ServiceProvider);
+}
+else
+{
+    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
+app.UseStatusCodePagesWithReExecute("/Home/Error", "?codigo={0}");
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+app.UseStaticFiles();   // sirve imágenes subidas en tiempo de ejecución (wwwroot/uploads)
 app.UseRouting();
-app.UseSession();
-app.UseAuthentication();
-app.UseAuthorization();
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// Inserta los productos de demostración solo cuando la tabla ya existe y está vacía.
-// La base de datos y la tabla se crean aplicando primero las migraciones.
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<BlackCodeContext>();
-    try
-    {
-        if (await db.Database.CanConnectAsync())
-        {
-            await DbInitializer.SeedAsync(db);
-            await DbInitializer.SeedRolesAndAdminAsync(scope.ServiceProvider, app.Configuration);
-            if (app.Environment.IsDevelopment())
-                await DbInitializer.SeedDemoAccountsAsync(scope.ServiceProvider, app.Configuration);
-        }
-    }
-    catch (Exception ex)
-    {
-        app.Logger.LogWarning(ex,
-            "No se pudo comprobar o inicializar la base de datos. Verifica MySQL y aplica las migraciones.");
-    }
-}
+app.UseAuthentication();   // SIEMPRE antes de UseAuthorization
+app.UseAuthorization();
+
+app.MapStaticAssets();
+
+app.MapControllerRoute(
+        name: "areas",
+        pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+app.MapControllerRoute(
+        name: "default",
+        pattern: "{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
 
 app.Run();

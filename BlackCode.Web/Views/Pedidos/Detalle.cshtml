@@ -1,32 +1,10 @@
-@model Order
+@{ Layout = "_CuentaLayout"; }
+@model PedidoViewModel
+@using BlackCode.Application.Features.Configuracion
+@inject IPoliticaComercialService _politicaSvc
 @{
-    ViewData["Title"] = $"Pedido {Model.Code}";
+    ViewData["Title"] = "Pedido " + Model.Codigo;
+    var _politica = await _politicaSvc.ObtenerAsync();
 }
-<div class="account-shell">
-    <partial name="_AccountNav" />
-    <section class="account-main">
-    <a class="account-back-link" asp-action="Index">← VOLVER A MIS PEDIDOS</a>
-    <p class="eyebrow">REALIZADO EL @PeruTime.Format(Model.CreatedAt)</p>
-    <div class="account-section-heading"><h1>Pedido @Model.Code</h1><partial name="_OrderStatusBadge" model="Model.Status" /></div>
-    @if (Model.Status == OrderStatus.PendientePago)
-    {
-        <div class="payment-deadline"><strong>Tienes 3 días para completar el pago</strong><span>Plazo: hasta el @PeruTime.Format(OrderService.PaymentDueAt(Model)) (hora de Perú). Si no pagas, el pedido se cancelará automáticamente.</span></div>
-    }
-    <div class="checkout-layout">
-        <div><partial name="_OrderInfo" model="Model" /></div>
-        <aside>
-            <partial name="_OrderItems" model="Model" />
-            @if (Model.Status == OrderStatus.PendientePago)
-            {
-                <a class="button button-dark full-width" asp-controller="Checkout" asp-action="Pagar" asp-route-id="@Model.Id">COMPLETAR PAGO</a>
-            }
-            @if (OrderService.CustomerCanCancel(Model))
-            {
-                <form asp-action="Cancelar" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('¿Seguro que quieres cancelar este pedido?');">
-                    <button type="submit" class="button button-outline full-width">CANCELAR PEDIDO</button>
-                </form>
-            }
-        </aside>
-    </div>
-    </section>
-</div>
+@section Styles { <partial name="_EstilosCompras" /> }
+<section class="section"><p class="breadcrumb"><a href="/Pedidos">Mis pedidos</a> / @Model.Codigo</p><div class="section-heading"><div><p class="eyebrow">TU SELECCIÓN ESTÁ REGISTRADA</p><h1>@Model.Codigo</h1></div><span class="badge">@Estado(Model.Estado)</span></div><div class="checkout-layout"><div><h2>Detalles de la compra</h2><div class="table-scroll"><table><thead><tr><th>Producto</th><th>Talla</th><th>Cantidad</th><th>Importe</th></tr></thead><tbody>@foreach(var l in Model.Lineas){<tr><td>@if(l.ProductoSlug is not null){<a href="/Catalogo/Detalle/@l.ProductoSlug">@l.Producto</a>}else{@l.Producto}</td><td>@l.Talla</td><td>@l.Cantidad</td><td>@Dinero(l.Total)</td></tr>}</tbody></table></div>@if(Model.PagoMetodo is not null){<h2>Pago</h2><dl class="detail-meta"><dt>Método</dt><dd>@Estado(Model.PagoMetodo)</dd><dt>Estado</dt><dd>@Estado(Model.PagoEstado??"")</dd>@if(!string.IsNullOrEmpty(Model.PagoReferencia)){<dt>Referencia</dt><dd>@Model.PagoReferencia</dd>}</dl>}<h2>Seguimiento</h2><ol class="timeline">@foreach(var h in Model.Historial){<li><strong>@Estado(h.Estado)</strong><span>@Fecha(h.Fecha)</span></li>}</ol><p class="small muted">Plazo estimado de entrega: @_politica.PlazoDias desde la confirmación del pago.</p>@if(Model.Estado=="PendientePago"){<form asp-action="Cancelar" asp-route-id="@Model.Id" method="post" style="margin-top:1.25rem">@Html.AntiForgeryToken()<button type="submit" class="button" style="background:#c00;border-color:#c00" onclick="return confirm('¿Cancelar este pedido? No podrás deshacerlo.')">Cancelar pedido</button></form>}</div><aside class="order-summary"><h2>Resumen</h2><partial name="_Totales" model="@(new TotalesViewModel(Model.Subtotal,0,Model.Envio,Model.Total))"/><h3>Dirección de envío</h3><p>@Model.Cliente<br/>@Model.Direccion<br/>@Model.Distrito</p></aside></div></section>

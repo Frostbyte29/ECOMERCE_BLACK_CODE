@@ -1,0 +1,10 @@
+@using BlackCode.Web.ViewComponents
+@model IReadOnlyList<ModuloPanel>
+@{
+ var controlador=ViewContext.RouteData.Values["controller"]?.ToString();
+ var accion=ViewContext.RouteData.Values["action"]?.ToString();
+ var grupo=accion switch {"Producto" or "Eliminar" => "Productos", "Pedido" or "Estado" => "Pedidos", "ExportarVentas" => "Reportes", _ => accion};
+ var iconos=new Dictionary<string,string>{{"Resumen","M3 21V11h4v10M10 21V3h4v18M17 21V7h4v14"},{"Productos","m3 7 9-5 9 5v10l-9 5-9-5V7Zm0 0 9 5 9-5M12 12v10"},{"Categorías","M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"},{"Pedidos","M5 7h14l2 14H3L5 7Zm3 0V5a4 4 0 0 1 8 0v2"},{"Clientes","M4 21v-3a8 8 0 0 1 16 0v3M8 6a4 4 0 1 0 8 0 4 4 0 0 0-8 0"},{"Reportes","M4 3v18h17M8 17v-5M13 17V8M18 17V4"},{"Configuración","M4 7h16M4 17h16M8 4v6M16 14v6"}};
+}
+@foreach(var m in Model){var activo=controlador==m.Controlador && (controlador!="Admin" || grupo==m.Accion);
+<a asp-area="@m.Area" asp-controller="@m.Controlador" asp-action="@m.Accion" class="panel__menu-item @(activo?"panel__menu-item--activo":"")" aria-current="@(activo?"page":null)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="@iconos[m.Nombre]"/></svg>@m.Nombre<span class="menu-arrow" aria-hidden="true">›</span></a>}

@@ -1,0 +1,8 @@
+@model PedidosPanelViewModel
+@{ViewData["Title"]="Pedidos";}
+<section class="admin-page"><header class="admin-heading"><div><p class="admin-eyebrow">GESTIÓN DE VENTAS</p><h1>Pedidos</h1><p>Consulta cada compra y gestiona su preparación y entrega.</p></div></header>
+<form method="get" class="admin-filters"><input class="form-control" asp-for="Buscar" name="buscar" placeholder="Código del pedido o cliente" aria-label="Buscar pedido"/><select class="form-select" asp-for="Estado" name="estado" aria-label="Estado del pedido"><option value="">Todos los estados</option>@foreach(var e in Enum.GetNames<BlackCode.Domain.Pedidos.EstadoPedido>()){<option value="@e">@TiendaMapper.Estado(e)</option>}</select><button class="btn btn-dark">Filtrar</button><a href="/Admin/Pedidos">Limpiar</a></form>
+<section class="admin-card"><div class="table-responsive"><table class="table admin-table"><thead><tr><th>Pedido</th><th>Cliente</th><th>Fecha · Lima</th><th class="text-end">Total</th><th>Pago</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+@foreach(var p in Model.Pedidos){<tr><td>@p.Codigo</td><td>@p.Cliente</td><td>@Fecha(p.Fecha)</td><td class="text-end money">@Dinero(p.Total)</td><td>@Estado(p.PagoMetodo ?? "Sin registro")<small>@Estado(p.PagoEstado ?? "Sin registro")</small></td><td><span class="status-pill state-@p.Estado">@Estado(p.Estado)</span></td><td><a href="/Admin/Pedido/@p.Id">Ver detalle →</a></td></tr>}
+@if(Model.Pedidos.Count==0){<tr><td colspan="7" class="admin-empty">No hay pedidos con estos filtros.</td></tr>}
+</tbody></table></div><small>@Model.Pedidos.Count pedidos</small></section></section>

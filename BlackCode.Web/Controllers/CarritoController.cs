@@ -1,55 +1,26 @@
-using BlackCode.Web.Data;
-using BlackCode.Web.Services;
+using BlackCode.Application.Features.Carrito;
+using BlackCode.Domain.Common;
+using BlackCode.Web.Models;
+using BlackCode.Web.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-
 namespace BlackCode.Web.Controllers;
-
-public class CarritoController(CartService cart, BlackCodeContext context) : Controller
-{
-    public async Task<IActionResult> Index() => View(await cart.GetSummaryAsync());
-
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Agregar(int productId, string? size, int quantity = 1, bool buyNow = false)
-    {
-        var product = await context.Products.AsNoTracking().FirstOrDefaultAsync(p => p.Id == productId);
-        if (product is null) return NotFound();
-
-        // Si el producto tiene tallas, la talla elegida debe ser una de ellas.
-        if (product.Sizes.Length > 0 && (size is null || !product.Sizes.Contains(size)))
-            size = product.Sizes.Length == 1 ? product.Sizes[0] : null;
-        if (product.Sizes.Length > 1 && size is null)
-        {
-            TempData["Error"] = "Selecciona una talla.";
-            return RedirectToAction("Detalle", "Productos", new { id = productId });
+[Authorize(Policy = "NoEsAdministrador")]
+public sealed class CarritoController(ICarritoService carrito,CarritoIdentidad identidad) : Controller {
+    public async Task<IActionResult> Index() => View(TiendaMapper.Carrito(await carrito.ObtenerAsync(identidad.Obtener())));
+    [HttpPost] public async Task<IActionResult> Agregar(int varianteId,int cantidad=1,int productoId=0) {
+        try { await carrito.AgregarAsync(identidad.Obtener(),varianteId,cantidad); TempData["Exito"]="Producto añadido a tu carrito."; return RedirectToAction(nameof(Index)); }
+        catch (DomainException ex) {
+            TempData["Error"]=ex.Message;
+            TempData["VarianteIdDetalle"]=varianteId;
+            TempData["CantidadDetalle"]=cantidad;
+            if(productoId>0) return RedirectToAction("Detalle","Catalogo",new{id=productoId});
+            return RedirectToAction(nameof(Index));
         }
-
-        cart.Add(productId, size, quantity);
-        if (buyNow) return RedirectToAction("Index", "Checkout");
-
-        TempData["Message"] = $"{product.Name} se agregó al carrito.";
-        return RedirectToAction(nameof(Index));
     }
-
-    [HttpPost, ValidateAntiForgeryToken]
-    public IActionResult Actualizar(int productId, string? size, int quantity)
-    {
-        cart.Update(productId, size, quantity);
-        return RedirectToAction(nameof(Index));
-    }
-
-    [HttpPost, ValidateAntiForgeryToken]
-    public IActionResult Eliminar(int productId, string? size)
-    {
-        cart.Remove(productId, size);
-        return RedirectToAction(nameof(Index));
-    }
-
-    [HttpPost, ValidateAntiForgeryToken]
-    public IActionResult Vaciar()
-    {
-        cart.Clear();
-        TempData["Message"] = "Tu carrito está vacío.";
+    [HttpPost] public async Task<IActionResult> Actualizar(int varianteId,int cantidad) {
+        try { await carrito.ActualizarAsync(identidad.Obtener(),varianteId,cantidad); TempData["Exito"]="Carrito actualizado."; }
+        catch (DomainException ex) { TempData["Error"]=ex.Message; }
         return RedirectToAction(nameof(Index));
     }
 }

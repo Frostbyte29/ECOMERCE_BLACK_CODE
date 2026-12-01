@@ -1,7 +1,12 @@
 @{
     ViewData["Title"] = "Acceso denegado";
 }
-<section class="not-found">
-    <h1>No tienes permiso para ver esta página</h1>
-    <a class="button button-dark" asp-controller="Home" asp-action="Index">VOLVER A LA TIENDA</a>
+<link rel="stylesheet" href="~/css/cuenta.css" asp-append-version="true" />
+
+<section class="acceso-admin">
+    <div class="acceso-admin__tarjeta">
+        <h1 class="cuenta__titulo">Acceso denegado</h1>
+        <p class="cuenta__subtitulo">Tu cuenta no tiene permiso para ver esta sección.</p>
+        <a asp-controller="Home" asp-action="Index" class="cuenta__boton cuenta__boton--oscuro">Volver al inicio</a>
+    </div>
 </section>
